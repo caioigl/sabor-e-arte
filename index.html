@@ -1,0 +1,155 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Sabor & Arte — Cardápio 3D</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+  <script type="module" src="https://ajax.googleapis.com/ajax/libs/model-viewer/3.5.0/model-viewer.min.js"></script>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="loyalty-popup" id="loyaltyPopup" role="status" aria-live="polite">
+    <button type="button" id="closeLoyaltyPopup" aria-label="Fechar">×</button>
+    <span class="popup-label">Programa de fidelidade</span>
+    <strong id="popupProgress">1 de 10 visitas</strong>
+    <div class="popup-progress"><div id="popupProgressBar"></div></div>
+    <p id="popupMessage">Sua compra foi registrada.</p>
+  </div>
+  <div class="login-screen" id="loginScreen" role="dialog" aria-modal="true" aria-labelledby="loginTitle">
+    <div class="login-chat">
+      <div class="chat-header">
+        <div class="chat-avatar">S</div>
+        <div><strong>Sabor & Arte</strong><span>Atendimento</span></div>
+      </div>
+      <div class="chat-body">
+        <div class="chat-bubble incoming">Olá! Para acessar o cardápio, faça seu login.</div>
+        <div class="chat-bubble outgoing">Quero conhecer os pratos!<time>agora</time></div>
+        <div class="chat-bubble incoming">Perfeito. Informe seus dados abaixo.</div>
+        <form class="login-form" id="loginForm">
+          <h1 id="loginTitle">Acesse sua conta</h1>
+          <label>E-mail<input id="loginEmail" type="email" autocomplete="username" value="maria@sabor.com" required></label>
+          <label>Senha<input id="loginPassword" type="password" autocomplete="current-password" placeholder="Digite sua senha" required></label>
+          <p class="login-error" id="loginError" role="alert"></p>
+          <button type="submit">Entrar no cardápio</button>
+          <small>Conta demonstrativa: maria@sabor.com · 123456</small>
+        </form>
+      </div>
+    </div>
+  </div>
+  <header class="site-header">
+    <a class="brand" href="#"><span class="brand-mark">S</span><span><strong>Sabor & Arte</strong><small>Culinária brasileira</small></span></a>
+    <nav class="header-nav" aria-label="Navegação principal">
+      <a href="#menu" data-header-category="Pratos">Pratos</a>
+      <a href="#menu" data-header-category="Bebidas">Bebidas</a>
+      <a href="#menu" data-header-category="Sobremesas">Sobremesas</a>
+      <a href="#fidelidade">Fidelidade</a>
+      <a href="#sobre">Sobre nós</a>
+    </nav>
+    <button class="menu-button" id="menuButton" aria-label="Abrir cardápio">☰</button>
+  </header>
+
+  <main>
+    <section class="viewer-section">
+      <div class="viewer-copy">
+        <p class="eyebrow">Cardápio em realidade aumentada</p>
+        <h1 id="dishName">Filé ao molho de vinho</h1>
+        <p id="dishDescription">Filé mignon, risoto de parmesão e legumes salteados.</p>
+        <div class="dish-meta"><strong id="dishPrice">R$ 68,00</strong><span id="dishSize">Serve 1 pessoa</span></div>
+        <button class="table-button" id="tableButton"><span>◉</span> Ver na mesa</button>
+        <small class="drag-tip">ARRASTE PARA GIRAR</small>
+      </div>
+
+      <div class="stage" id="stage" aria-label="Visualização 3D do prato">
+        <div class="halo"></div>
+        <div class="plate-model" id="plateModel">
+          <model-viewer id="dishModel" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1" exposure="1" environment-image="neutral" ar ar-modes="webxr scene-viewer quick-look" alt=""></model-viewer>
+          <img id="dishFallback" src="" alt="">
+        </div>
+        <div class="size-label">13 cm de diâmetro · tamanho real</div>
+      </div>
+    </section>
+
+    <section class="loyalty-section" id="fidelidade">
+      <button class="loyalty-close" id="loyaltyClose" type="button" aria-label="Fechar programa de fidelidade">← Voltar</button>
+      <div class="loyalty-heading">
+        <div><p class="eyebrow">Sabor Fidelidade</p><h2>Sua próxima recompensa está mais perto.</h2></div>
+        <div class="visit-total"><strong id="totalVisits">7</strong><span>visitas acumuladas</span></div>
+      </div>
+      <div class="loyalty-progress">
+        <div class="progress-top"><strong>Ciclo atual</strong><span id="cycleText">7 de 10 visitas</span></div>
+        <div class="stamp-grid" id="stampGrid" aria-label="Progresso de visitas"></div>
+        <div class="progress-actions">
+          <p id="loyaltyMessage">Faltam 3 visitas para ganhar uma sobremesa grátis.</p>
+        </div>
+      </div>
+      <div class="reward-heading"><p class="eyebrow">Bônus do restaurante</p><h3>Recompensas configuradas</h3></div>
+      <div class="loyalty-rewards">
+        <article><span class="reward-number">05</span><div><strong>Bônus surpresa</strong><p>Escolha do restaurante.</p></div></article>
+        <article class="highlight"><span class="reward-number">10</span><div><strong>Sobremesa grátis</strong><p>A cada 10 visitas concluídas.</p></div></article>
+        <article><span class="reward-number">20</span><div><strong>Bônus especial</strong><p>Configurável pelo restaurante.</p></div></article>
+      </div>
+    </section>
+
+    <section class="menu-section" id="menu">
+      <div class="menu-title"><div><p class="eyebrow">Explore o cardápio</p><h2>Escolha seu prato</h2></div><p>Toque em um prato para vê-lo em tamanho real.</p></div>
+      <div class="category-tabs" id="categoryTabs">
+        <button class="active" data-category="Todos" aria-pressed="true">Todos</button>
+        <button data-category="Pratos" aria-pressed="false">Pratos</button>
+        <button data-category="Carnes" aria-pressed="false">Carnes</button>
+        <button data-category="Massas" aria-pressed="false">Massas</button>
+        <button data-category="Peixes" aria-pressed="false">Peixes</button>
+        <button data-category="Vegetariano" aria-pressed="false">Vegetariano</button>
+        <button data-category="Bebidas" aria-pressed="false">Bebidas</button>
+        <button data-category="Sobremesas" aria-pressed="false">Sobremesas</button>
+      </div>
+      <div class="dish-grid" id="dishGrid"></div>
+    </section>
+
+    <section class="about-section" id="sobre">
+      <div class="about-hero">
+        <p class="eyebrow">Nossa história</p>
+        <h2>Uma mesa brasileira feita de memória, encontro e criação.</h2>
+      </div>
+      <div class="about-grid">
+        <article class="story-card">
+          <p class="eyebrow">Como nasceu o Sabor & Arte</p>
+          <p>O Sabor & Arte começou em 2018, numa pequena cozinha de domingo organizada pelo chef Caio Pereira. O que começou como encontros entre amigos, pratos brasileiros reinterpretados e receitas anotadas à mão ganhou uma sala própria dois anos depois.</p>
+          <p>Hoje, a casa reúne técnicas contemporâneas, produtos de produtores locais e o acolhimento das grandes mesas brasileiras. Cada prato é pensado para contar uma história sem perder o sabor familiar.</p>
+          <div class="chef-signature"><strong>Caio Pereira</strong><span>Chef executivo e fundador</span></div>
+        </article>
+        <article class="contact-card">
+          <p class="eyebrow">Visite o restaurante</p>
+          <div class="info-row"><span>Endereço</span><strong>Rua das Palmeiras, 245 — Jardins, São Paulo — SP</strong></div>
+          <div class="info-row"><span>Horários</span><strong>Ter–Qui: 12h às 22h<br>Sex–Sáb: 12h às 23h30<br>Domingo: 12h às 21h<br>Segunda: fechado</strong></div>
+          <div class="info-row"><span>Redes sociais</span><strong><a href="https://instagram.com/caioigl" target="_blank" rel="noopener">@caioigl</a></strong></div>
+          <a class="maps-button" href="https://www.google.com/maps/search/?api=1&query=Rua%20das%20Palmeiras%20245%20Sao%20Paulo" target="_blank" rel="noopener">Ver no mapa ↗</a>
+        </article>
+      </div>
+    </section>
+  </main>
+
+  <div class="camera-view" id="cameraView">
+    <video id="camera" autoplay playsinline muted></video>
+    <div class="camera-header"><button id="closeCamera">← Voltar</button><span>Posicione o prato sobre a mesa</span></div>
+    <div class="camera-plate">
+      <model-viewer id="cameraDishModel" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1" environment-image="neutral" exposure="1" alt=""></model-viewer>
+      <img id="cameraFallback" src="" alt="">
+    </div>
+    <div class="camera-actions"><span id="cameraHint">Arraste para mover</span><button id="cameraScale">Tamanho real</button></div>
+  </div>
+
+  <div class="drawer" id="drawer">
+    <button class="drawer-close" id="drawerClose">×</button>
+    <h2>Nosso cardápio</h2>
+    <a href="#menu" data-drawer-category="Pratos">Pratos</a>
+    <a href="#menu" data-drawer-category="Bebidas">Bebidas</a>
+    <a href="#menu" data-drawer-category="Sobremesas">Sobremesas</a>
+    <a href="#fidelidade">Programa de fidelidade</a>
+    <a href="#sobre">Nossa história</a>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script src="script.js"></script>
+</body>
+</html>
