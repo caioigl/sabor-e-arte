@@ -69,14 +69,15 @@ document.getElementById("cartItems").addEventListener("click",e=>{
 });
 document.getElementById("checkoutButton").addEventListener("click",()=>{
   if(!cart.length){showToast("Seu carrinho está vazio");return;}
-  showToast("Pedido enviado para finalização");
+  const purchasedItems=cart.length;
+  registerPurchaseOrVisit("purchase",purchasedItems);
+  showToast(`Pedido finalizado — ${purchasedItems} ${purchasedItems===1?"item":"itens"} registrados`);
   cart=[];
   renderCart();
   closeCart();
 });
 document.getElementById("buyMain").addEventListener("click",()=>{
   addToCart(selected);
-  registerPurchaseOrVisit("purchase");
   openCart();
 });
 renderCart();
@@ -119,22 +120,20 @@ function renderLoyalty(){
     `Faltam ${remaining} ${remaining===1?"visita":"visitas"} para ganhar uma sobremesa grátis.`;
 }
 
-function registerPurchaseOrVisit(source="manual"){
-  loyalty.total+=1;
-  const cycle=loyalty.total%10;
-  if(cycle===0){
-    loyalty.rewardsEarned=(loyalty.rewardsEarned||0)+1;
-    showToast("Parabéns! Você ganhou uma sobremesa grátis!");
-  }else{
-    showToast(source==="purchase"?"Compra registrada! Sua fidelidade aumentou.":"Visita registrada com sucesso");
+function registerPurchaseOrVisit(source="manual",amount=1){
+  const previousTotal=loyalty.total;
+  loyalty.total+=amount;
+  const completedCycles=Math.floor(loyalty.total/10)-Math.floor(previousTotal/10);
+  if(completedCycles>0){
+    loyalty.rewardsEarned=(loyalty.rewardsEarned||0)+completedCycles;
   }
   localStorage.setItem("sabor-loyalty",JSON.stringify(loyalty));
   renderLoyalty();
-  showLoyaltyPopup(source);
+  showLoyaltyPopup(source,amount);
 }
 
 let loyaltyPopupTimer=null;
-function showLoyaltyPopup(source){
+function showLoyaltyPopup(source,amount=1){
   const popup=document.getElementById("loyaltyPopup");
   const cycle=loyalty.total%10;
   const shownCycle=cycle===0&&loyalty.total>0?10:cycle;
@@ -142,7 +141,7 @@ function showLoyaltyPopup(source){
   document.getElementById("popupProgressBar").style.width=`${shownCycle*10}%`;
   document.getElementById("popupMessage").textContent=shownCycle===10?
     "Ciclo completo: você ganhou uma sobremesa grátis!" :
-    source==="purchase"?"Sua compra foi registrada no programa de fidelidade.":"Visita registrada no programa de fidelidade.";
+    source==="purchase"?`${amount} ${amount===1?"compra registrada":"compras registradas"} no programa de fidelidade.`:"Visita registrada no programa de fidelidade.";
   popup.classList.add("show");
   clearTimeout(loyaltyPopupTimer);
   loyaltyPopupTimer=setTimeout(()=>popup.classList.remove("show"),5000);
@@ -214,7 +213,6 @@ document.getElementById("dishGrid").addEventListener("click",e=>{
     e.stopPropagation();
     const dish=dishes.find(item=>item.id===Number(buy.dataset.buyId));
     addToCart(dish);
-    registerPurchaseOrVisit("purchase");
     openCart();
     return;
   }
