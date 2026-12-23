@@ -47,7 +47,10 @@
       <a href="#fidelidade">Fidelidade</a>
       <a href="#sobre">Sobre nós</a>
     </nav>
-    <button class="menu-button" id="menuButton" aria-label="Abrir cardápio">☰</button>
+    <div class="header-tools">
+      <button class="cart-toggle" id="cartToggle" aria-label="Abrir carrinho">Carrinho <span id="cartCount">0</span></button>
+      <button class="menu-button" id="menuButton" aria-label="Abrir cardápio">☰</button>
+    </div>
   </header>
 
   <main>
@@ -57,7 +60,10 @@
         <h1 id="dishName">Filé ao molho de vinho</h1>
         <p id="dishDescription">Filé mignon, risoto de parmesão e legumes salteados.</p>
         <div class="dish-meta"><strong id="dishPrice">R$ 68,00</strong><span id="dishSize">Serve 1 pessoa</span></div>
-        <button class="table-button" id="tableButton"><span>◉</span> Ver na mesa</button>
+        <div class="viewer-actions">
+          <button class="table-button" id="tableButton"><span>◉</span> Ver na mesa</button>
+          <button class="buy-main-button" id="buyMain">Comprar</button>
+        </div>
         <small class="drag-tip">ARRASTE PARA GIRAR</small>
       </div>
 
@@ -149,6 +155,12 @@
     <a href="#fidelidade">Programa de fidelidade</a>
     <a href="#sobre">Nossa história</a>
   </div>
+  <div class="cart-overlay" id="cartOverlay"></div>
+  <aside class="cart-panel" id="cartPanel" aria-label="Carrinho">
+    <div class="cart-head"><div><p class="eyebrow">Seu pedido</p><h2>Carrinho</h2></div><button id="cartClose" aria-label="Fechar carrinho">×</button></div>
+    <div class="cart-items" id="cartItems"></div>
+    <div class="cart-footer"><div><span>Total</span><strong id="cartTotal">R$ 0,00</strong></div><button id="checkoutButton">Finalizar pedido</button></div>
+  </aside>
   <div class="toast" id="toast"></div>
   <script src="script.js"></script>
 </body>

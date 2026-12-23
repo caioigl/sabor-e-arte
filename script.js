@@ -14,8 +14,72 @@ const dishes=[
 {id:13,name:"Tiramisù",category:"Sobremesas",price:"R$ 28,00",size:"1 porção",description:"Creme de mascarpone, café e cacau.",image:"tiramisu.jpg",model:"tiramisu.glb",usdz:"tiramisu.usdz"}];
 
 let selected=dishes[0],activeCategory="Todos",rotation=-8;
+let cart=[];
 const plate=document.getElementById("plateModel");
 const stage=document.getElementById("stage");
+
+function parsePrice(price){
+  return Number(price.replace("R$ ","").replace(".","").replace(",","."));
+}
+
+function formatPrice(value){
+  return value.toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+}
+
+function renderCart(){
+  const items=document.getElementById("cartItems");
+  document.getElementById("cartCount").textContent=cart.length;
+  if(!cart.length){
+    items.innerHTML='<p class="cart-empty">Seu carrinho está vazio.</p>';
+  }else{
+    items.innerHTML=cart.map((dish,index)=>`
+      <div class="cart-item">
+        <img src="${dish.image}" alt="${dish.name}">
+        <div><strong>${dish.name}</strong><span>${dish.price}</span></div>
+        <button data-cart-remove="${index}" aria-label="Remover ${dish.name}">×</button>
+      </div>`).join("");
+  }
+  document.getElementById("cartTotal").textContent=formatPrice(cart.reduce((sum,dish)=>sum+parsePrice(dish.price),0));
+}
+
+function addToCart(dish){
+  cart.push(dish);
+  renderCart();
+  showToast(`${dish.name} foi adicionado ao carrinho`);
+}
+
+function openCart(){
+  document.getElementById("cartPanel").classList.add("open");
+  document.getElementById("cartOverlay").classList.add("open");
+}
+
+function closeCart(){
+  document.getElementById("cartPanel").classList.remove("open");
+  document.getElementById("cartOverlay").classList.remove("open");
+}
+
+document.getElementById("cartToggle").addEventListener("click",openCart);
+document.getElementById("cartClose").addEventListener("click",closeCart);
+document.getElementById("cartOverlay").addEventListener("click",closeCart);
+document.getElementById("cartItems").addEventListener("click",e=>{
+  const remove=e.target.closest("[data-cart-remove]");
+  if(!remove)return;
+  cart.splice(Number(remove.dataset.cartRemove),1);
+  renderCart();
+});
+document.getElementById("checkoutButton").addEventListener("click",()=>{
+  if(!cart.length){showToast("Seu carrinho está vazio");return;}
+  showToast("Pedido enviado para finalização");
+  cart=[];
+  renderCart();
+  closeCart();
+});
+document.getElementById("buyMain").addEventListener("click",()=>{
+  addToCart(selected);
+  registerPurchaseOrVisit("purchase");
+  openCart();
+});
+renderCart();
 
 const VALID_LOGIN={email:"maria@sabor.com",password:"123456"};
 const loginScreen=document.getElementById("loginScreen");
@@ -148,7 +212,10 @@ document.getElementById("dishGrid").addEventListener("click",e=>{
   const buy=e.target.closest("[data-buy-id]");
   if(buy){
     e.stopPropagation();
+    const dish=dishes.find(item=>item.id===Number(buy.dataset.buyId));
+    addToCart(dish);
     registerPurchaseOrVisit("purchase");
+    openCart();
     return;
   }
   const card=e.target.closest(".dish-card");if(!card)return;
