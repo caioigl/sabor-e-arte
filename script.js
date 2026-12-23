@@ -123,11 +123,13 @@ function renderLoyalty(){
 function registerPurchaseOrVisit(source="manual",amount=1){
   const previousTotal=loyalty.total;
   loyalty.total+=amount;
+  const reached=[];
   for(const milestone of [5,15,25]){
     if(previousTotal<milestone && loyalty.total>=milestone){
-      celebrateMilestone(milestones[milestone]);
+      reached.push(milestones[milestone]);
     }
   }
+  if(reached.length) celebrateMilestone(reached.join(" "));
   const completedCycles=Math.floor(loyalty.total/10)-Math.floor(previousTotal/10);
   if(completedCycles>0){
     loyalty.rewardsEarned=(loyalty.rewardsEarned||0)+completedCycles;
@@ -167,6 +169,7 @@ const milestones={
 function celebrateMilestone(text){
   const celebration=document.getElementById("celebration");
   celebration.innerHTML="";
+  celebration.classList.add("active");
   const message=document.createElement("div");
   message.className="celebration-message";
   message.textContent=text;
@@ -180,6 +183,13 @@ function celebrateMilestone(text){
     balloon.style.setProperty("--float-time",`${3.2+(i%4)*0.35}s`);
     balloon.style.animationDelay=`${(i%5)*0.12}s`;
     celebration.appendChild(balloon);
+    if(typeof balloon.animate==="function"){
+      balloon.animate([
+        {transform:"translateY(0) rotate(-6deg)",opacity:0},
+        {transform:"translateY(-10vh) rotate(2deg)",opacity:1,offset:.12},
+        {transform:`translateY(-${window.innerHeight+140}px) rotate(${i%2?18:-18}deg)`,opacity:.9}
+      ],{duration:3400+(i%4)*180,delay:(i%5)*120,fill:"forwards",easing:"ease-in"});
+    }
   }
   for(let i=0;i<45;i++){
     const confetti=document.createElement("span");
@@ -189,8 +199,14 @@ function celebrateMilestone(text){
     confetti.style.setProperty("--confetti-time",`${2.2+Math.random()*1.8}s`);
     confetti.style.animationDelay=`${Math.random()*0.7}s`;
     celebration.appendChild(confetti);
+    if(typeof confetti.animate==="function"){
+      confetti.animate([
+        {transform:"translateY(-20px) rotate(0deg)",opacity:1},
+        {transform:`translateY(${window.innerHeight+80}px) translateX(${(i%2?1:-1)*(20+Math.random()*80)}px) rotate(${360+Math.random()*720}deg)`,opacity:.85}
+      ],{duration:2200+Math.random()*1400,delay:Math.random()*700,fill:"forwards",easing:"linear"});
+    }
   }
-  setTimeout(()=>celebration.innerHTML="",5200);
+  setTimeout(()=>{celebration.innerHTML="";celebration.classList.remove("active");},5200);
 }
 
 renderLoyalty();
