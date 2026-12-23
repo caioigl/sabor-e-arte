@@ -216,3 +216,26 @@ document.getElementById("closeCamera").onclick=()=>{
 };
 function showToast(text){const toast=document.getElementById("toast");toast.textContent=text;toast.classList.add("show");setTimeout(()=>toast.classList.remove("show"),2400)}
 
+const cameraScaleButton=document.getElementById("cameraScale");
+const cameraPlate=document.querySelector(".camera-plate");
+let realScaleActive=false;
+cameraScaleButton.addEventListener("click",async()=>{
+  realScaleActive=!realScaleActive;
+  cameraPlate.classList.toggle("real-size",realScaleActive);
+  cameraScaleButton.textContent=realScaleActive?"Tamanho ajustado":"Tamanho real";
+
+  const cameraModel=document.getElementById("cameraDishModel");
+  if(realScaleActive){
+    cameraModel.setAttribute("scale","1 1 1");
+    cameraModel.setAttribute("ar-scale","fixed");
+    if(cameraModel.canActivateAR){
+      showToast("Tamanho real ativado. Use o modo AR para colocar na mesa.");
+    }else{
+      showToast("Visualização em tamanho real aproximado ativada.");
+    }
+  }else{
+    cameraModel.removeAttribute("ar-scale");
+    showToast("Visualização padrão restaurada.");
+  }
+});
+
