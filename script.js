@@ -187,10 +187,10 @@ function renderDishes(category="Todos"){
   document.getElementById("dishGrid").innerHTML=filtered.map(d=>`
     <article class="dish-card ${d.id===selected.id?"active":""}" data-id="${d.id}">
       <div class="card-model-wrap">
-        <span class="card-ar">VER EM 3D</span>
-        ${d.model?`<model-viewer class="card-model" src="${d.model}" ios-src="${d.usdz}" alt="${d.name}" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.8" environment-image="neutral"></model-viewer>`:`<div class="card-photo-3d" style="--photo:url('${d.image}')"><div class="card-photo-shadow"></div></div>`}
+        <span class="card-ar">VER EM AR</span>
+        ${d.model?`<model-viewer class="card-model" src="${d.model}" ios-src="${d.usdz}" alt="${d.name}" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="0.8" environment-image="neutral"><button slot="ar-button" class="card-ar-button">Ver em AR</button></model-viewer>`:`<div class="card-photo-3d" style="--photo:url('${d.image}')"><div class="card-photo-shadow"></div></div>`}
       </div>
-      <div class="dish-card-body"><h3>${d.name}</h3><p>${d.description}</p><div class="card-details"><span><b>♙</b> ${d.size}</span><strong>${d.price}</strong></div><div class="card-actions"><button class="card-table-button">Ver na mesa <span>→</span></button><button class="buy-button" data-buy-id="${d.id}">Comprar</button></div></div>
+      <div class="dish-card-body"><h3>${d.name}</h3><p>${d.description}</p><div class="card-details"><span><b>♙</b> ${d.size}</span><strong>${d.price}</strong></div><div class="card-actions"><button class="card-table-button" data-ar-id="${d.id}">Ver em AR <span>→</span></button><button class="buy-button" data-buy-id="${d.id}">Comprar</button></div></div>
     </article>`).join("");
 }
 
@@ -216,6 +216,14 @@ document.getElementById("dishGrid").addEventListener("click",e=>{
     addToCart(dish);
     registerPurchaseOrVisit("purchase");
     openCart();
+    return;
+  }
+  const arButton=e.target.closest("[data-ar-id]");
+  if(arButton){
+    e.stopPropagation();
+    const dish=dishes.find(item=>item.id===Number(arButton.dataset.arId));
+    selectDish(dish,false);
+    openAR(dish);
     return;
   }
   const card=e.target.closest(".dish-card");if(!card)return;
@@ -263,6 +271,28 @@ document.getElementById("loyaltyClose").addEventListener("click",()=>{
 });
 
 let stream=null;
+async function openAR(dish=selected){
+  const cameraView=document.getElementById("cameraView");
+  cameraView.classList.add("active");
+  const cameraModel=document.getElementById("cameraDishModel");
+  const cameraFallback=document.getElementById("cameraFallback");
+  if(dish.model){cameraModel.style.display="block";cameraFallback.style.display="none";cameraModel.src=dish.model;cameraModel.setAttribute("ios-src",dish.usdz);cameraModel.alt=dish.name;}
+  else{cameraModel.style.display="none";cameraFallback.style.display="block";cameraFallback.src=dish.image;cameraFallback.alt=dish.name;}
+  if(cameraModel.canActivateAR){
+    try{await cameraModel.activateAR();return;}catch(error){showToast("AR indisponível neste navegador — visualização 3D ativa");}
+  }else{
+    showToast("AR disponível em celular compatível — visualização 3D ativa");
+  }
+  if(navigator.mediaDevices?.getUserMedia){
+    try{
+      stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
+      document.getElementById("camera").srcObject=stream;
+    }catch(error){showToast("Câmera indisponível — visualização 3D ativa");}
+  }
+}
+document.getElementById("tableButton").onclick=()=>openAR(selected);
+document.getElementById("cameraArButton").addEventListener("click",()=>openAR(selected));
+/*
 document.getElementById("tableButton").onclick=async()=>{
   const cameraView=document.getElementById("cameraView");
   cameraView.classList.add("active");
@@ -276,7 +306,7 @@ document.getElementById("tableButton").onclick=async()=>{
       document.getElementById("camera").srcObject=stream;
     }catch(error){showToast("Câmera indisponível — visualização 3D ativa");}
   }else showToast("Este navegador não permite câmera; use o modo 3D");
-};
+};*/
 document.getElementById("closeCamera").onclick=()=>{
   document.getElementById("cameraView").classList.remove("active");
   if(stream){stream.getTracks().forEach(track=>track.stop());stream=null;}

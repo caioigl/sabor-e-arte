@@ -61,7 +61,7 @@
         <p id="dishDescription">Filé mignon, risoto de parmesão e legumes salteados.</p>
         <div class="dish-meta"><strong id="dishPrice">R$ 68,00</strong><span id="dishSize">Serve 1 pessoa</span></div>
         <div class="viewer-actions">
-          <button class="table-button" id="tableButton"><span>◉</span> Ver na mesa</button>
+          <button class="table-button" id="tableButton"><span>◉</span> Ver em AR</button>
           <button class="buy-main-button" id="buyMain">Comprar</button>
         </div>
         <small class="drag-tip">ARRASTE PARA GIRAR</small>
@@ -140,7 +140,9 @@
     <video id="camera" autoplay playsinline muted></video>
     <div class="camera-header"><button id="closeCamera">← Voltar</button><span>Posicione o prato sobre a mesa</span></div>
     <div class="camera-plate">
-      <model-viewer id="cameraDishModel" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1" environment-image="neutral" exposure="1" alt=""></model-viewer>
+      <model-viewer id="cameraDishModel" ar ar-modes="webxr scene-viewer quick-look" ar-scale="fixed" camera-controls touch-action="pan-y" interaction-prompt="none" shadow-intensity="1" environment-image="neutral" exposure="1" alt="">
+        <button slot="ar-button" id="cameraArButton" class="native-ar-button">Ver em AR</button>
+      </model-viewer>
       <img id="cameraFallback" src="" alt="">
     </div>
     <div class="camera-actions"><span id="cameraHint">Arraste para mover</span><button id="cameraScale">Tamanho real</button></div>
