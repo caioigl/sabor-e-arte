@@ -123,6 +123,11 @@ function renderLoyalty(){
 function registerPurchaseOrVisit(source="manual",amount=1){
   const previousTotal=loyalty.total;
   loyalty.total+=amount;
+  for(const milestone of [5,15,25]){
+    if(previousTotal<milestone && loyalty.total>=milestone){
+      celebrateMilestone(milestones[milestone]);
+    }
+  }
   const completedCycles=Math.floor(loyalty.total/10)-Math.floor(previousTotal/10);
   if(completedCycles>0){
     loyalty.rewardsEarned=(loyalty.rewardsEarned||0)+completedCycles;
@@ -139,6 +144,7 @@ function showLoyaltyPopup(source,amount=1){
   const shownCycle=cycle===0&&loyalty.total>0?10:cycle;
   document.getElementById("popupProgress").textContent=`${shownCycle} de 10 compras`;
   document.getElementById("popupProgressBar").style.width=`${shownCycle*10}%`;
+  document.getElementById("popupBalloons").innerHTML=Array.from({length:10},(_,i)=>`<span class="popup-balloon ${i<shownCycle?"done":""}"></span>`).join("");
   document.getElementById("popupMessage").textContent=shownCycle===10?
     "Ciclo completo: você ganhou uma sobremesa grátis!" :
     source==="purchase"?`${amount} ${amount===1?"compra registrada":"compras registradas"} no programa de fidelidade.`:"Compra registrada no programa de fidelidade.";
@@ -151,6 +157,41 @@ document.getElementById("closeLoyaltyPopup").addEventListener("click",()=>{
   document.getElementById("loyaltyPopup").classList.remove("show");
   clearTimeout(loyaltyPopupTimer);
 });
+
+const milestones={
+  5:"Meta 5 alcançada — Bebida grátis!",
+  15:"Meta 15 alcançada — Almoço grátis!",
+  25:"Meta 25 alcançada — Rodízio grátis!"
+};
+
+function celebrateMilestone(text){
+  const celebration=document.getElementById("celebration");
+  celebration.innerHTML="";
+  const message=document.createElement("div");
+  message.className="celebration-message";
+  message.textContent=text;
+  celebration.appendChild(message);
+  const colors=["#792a32","#c99d62","#66d7b5","#f5eadb","#d96b73"];
+  for(let i=0;i<10;i++){
+    const balloon=document.createElement("span");
+    balloon.className="floating-balloon";
+    balloon.style.left=`${8+i*9}%`;
+    balloon.style.setProperty("--balloon-color",colors[i%colors.length]);
+    balloon.style.setProperty("--float-time",`${3.2+(i%4)*0.35}s`);
+    balloon.style.animationDelay=`${(i%5)*0.12}s`;
+    celebration.appendChild(balloon);
+  }
+  for(let i=0;i<45;i++){
+    const confetti=document.createElement("span");
+    confetti.className="confetti";
+    confetti.style.left=`${Math.random()*100}%`;
+    confetti.style.setProperty("--confetti-color",colors[i%colors.length]);
+    confetti.style.setProperty("--confetti-time",`${2.2+Math.random()*1.8}s`);
+    confetti.style.animationDelay=`${Math.random()*0.7}s`;
+    celebration.appendChild(confetti);
+  }
+  setTimeout(()=>celebration.innerHTML="",5200);
+}
 
 renderLoyalty();
 
