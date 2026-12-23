@@ -272,17 +272,35 @@ document.getElementById("loyaltyClose").addEventListener("click",()=>{
 
 let stream=null;
 async function openAR(dish=selected){
+  if(dish.model && /iPhone|iPad|iPod/i.test(navigator.userAgent)){
+    const usdzUrl=new URL(dish.usdz,window.location.href).href;
+    window.location.href=usdzUrl;
+    return;
+  }
   const cameraView=document.getElementById("cameraView");
   cameraView.classList.add("active");
   const cameraModel=document.getElementById("cameraDishModel");
   const cameraFallback=document.getElementById("cameraFallback");
   if(dish.model){cameraModel.style.display="block";cameraFallback.style.display="none";cameraModel.src=dish.model;cameraModel.setAttribute("ios-src",dish.usdz);cameraModel.alt=dish.name;}
   else{cameraModel.style.display="none";cameraFallback.style.display="block";cameraFallback.src=dish.image;cameraFallback.alt=dish.name;}
-  if(cameraModel.canActivateAR){
-    try{await cameraModel.activateAR();return;}catch(error){showToast("AR indisponível neste navegador — visualização 3D ativa");}
-  }else{
-    showToast("AR disponível em celular compatível — visualização 3D ativa");
+  if(dish.model){
+    try{
+      if(!cameraModel.loaded){
+        await new Promise((resolve,reject)=>{
+          const timeout=setTimeout(()=>reject(new Error("timeout")),12000);
+          cameraModel.addEventListener("load",()=>{clearTimeout(timeout);resolve();},{once:true});
+          cameraModel.addEventListener("error",()=>{clearTimeout(timeout);reject(new Error("model-error"));},{once:true});
+        });
+      }
+      if(cameraModel.canActivateAR){
+        await cameraModel.activateAR();
+        return;
+      }
+    }catch(error){
+      showToast("Modelo não abriu em AR. Tentando visualização 3D.");
+    }
   }
+  showToast("AR não disponível neste aparelho — visualização 3D ativa");
   if(navigator.mediaDevices?.getUserMedia){
     try{
       stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:"environment"},audio:false});
@@ -291,7 +309,6 @@ async function openAR(dish=selected){
   }
 }
 document.getElementById("tableButton").onclick=()=>openAR(selected);
-document.getElementById("cameraArButton").addEventListener("click",()=>openAR(selected));
 /*
 document.getElementById("tableButton").onclick=async()=>{
   const cameraView=document.getElementById("cameraView");
