@@ -109,15 +109,15 @@ function renderLoyalty(){
   const cycle=loyalty.total%10;
   const shownCycle=cycle===0&&loyalty.total>0?10:cycle;
   document.getElementById("totalVisits").textContent=loyalty.total;
-  document.getElementById("cycleText").textContent=`${shownCycle} de 10 visitas`;
+  document.getElementById("cycleText").textContent=`${shownCycle} de 10 compras`;
   document.getElementById("stampGrid").innerHTML=Array.from({length:10},(_,i)=>{
     const number=i+1;
-    return `<div class="stamp ${number<=shownCycle?"done":""} ${number===10?"reward":""}" title="${number===10?"Sobremesa grátis":"Visita"}">${number===10?"★":number}</div>`;
+    return `<div class="stamp ${number<=shownCycle?"done":""} ${number===10?"reward":""}" title="${number===10?"Sobremesa grátis":"Compra"}">${number===10?"★":number}</div>`;
   }).join("");
   const remaining=10-shownCycle;
   document.getElementById("loyaltyMessage").textContent=remaining===0?
     "Você ganhou uma sobremesa grátis neste ciclo!" :
-    `Faltam ${remaining} ${remaining===1?"visita":"visitas"} para ganhar uma sobremesa grátis.`;
+    `Faltam ${remaining} ${remaining===1?"compra":"compras"} para ganhar uma sobremesa grátis.`;
 }
 
 function registerPurchaseOrVisit(source="manual",amount=1){
@@ -137,11 +137,11 @@ function showLoyaltyPopup(source,amount=1){
   const popup=document.getElementById("loyaltyPopup");
   const cycle=loyalty.total%10;
   const shownCycle=cycle===0&&loyalty.total>0?10:cycle;
-  document.getElementById("popupProgress").textContent=`${shownCycle} de 10 visitas`;
+  document.getElementById("popupProgress").textContent=`${shownCycle} de 10 compras`;
   document.getElementById("popupProgressBar").style.width=`${shownCycle*10}%`;
   document.getElementById("popupMessage").textContent=shownCycle===10?
     "Ciclo completo: você ganhou uma sobremesa grátis!" :
-    source==="purchase"?`${amount} ${amount===1?"compra registrada":"compras registradas"} no programa de fidelidade.`:"Visita registrada no programa de fidelidade.";
+    source==="purchase"?`${amount} ${amount===1?"compra registrada":"compras registradas"} no programa de fidelidade.`:"Compra registrada no programa de fidelidade.";
   popup.classList.add("show");
   clearTimeout(loyaltyPopupTimer);
   loyaltyPopupTimer=setTimeout(()=>popup.classList.remove("show"),5000);
